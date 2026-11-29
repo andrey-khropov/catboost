@@ -3,7 +3,7 @@ name: Check build and tests
 on:
   push:
     branches:
-      - master
+      - python_3.15
 
   pull_request:
 
@@ -12,7 +12,7 @@ jobs:
     name: Check per OS
     strategy:
       matrix:
-        os: [macos]
+        os: [macos,windows]
       fail-fast: false
     with:
       os: ${{ matrix.os }}

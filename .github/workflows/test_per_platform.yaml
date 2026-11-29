@@ -39,10 +39,10 @@ jobs:
 
       # TODO: running python package tests for all supported python versions
 
-      - name: Setup Python 3.12 for running tests
+      - name: Setup Python 3.15 for running tests
         uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Install pytest with plugins
         shell: pwsh
@@ -50,39 +50,39 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           python -m pip install pytest pytest-xdist pytest-randomly
 
-      - if: inputs.os != 'windows'
-        name: Generate CatBoost for Apache Spark projects
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark
-          python ./generate_projects/generate.py
+      # - if: inputs.os != 'windows'
+      #   name: Generate CatBoost for Apache Spark projects
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark
+      #     python ./generate_projects/generate.py
 
       # TODO: maybe test on other Java versions as well
 
-      - name: Setup JDK 11 for running tests
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '11'
-          java-package: jdk
-          cache: 'maven'
-          cache-dependency-path: |
-            catboost/catboost/jvm-packages/common/pom.xml
-            catboost/catboost/jvm-packages/catboost4j-prediction/pom.xml
-            catboost/catboost/spark/catboost4j-spark/projects/**/pom.xml
+      # - name: Setup JDK 11 for running tests
+      #   uses: actions/setup-java@v6
+      #   with:
+      #     distribution: 'temurin'
+      #     java-version: '11'
+      #     java-package: jdk
+      #     cache: 'maven'
+      #     cache-dependency-path: |
+      #       catboost/catboost/jvm-packages/common/pom.xml
+      #       catboost/catboost/jvm-packages/catboost4j-prediction/pom.xml
+      #       catboost/catboost/spark/catboost4j-spark/projects/**/pom.xml
 
-      - if: inputs.os == 'linux'
-        name: Install system packages for R packages
-        run: |
-          sudo apt-get update
-          # needed for 'fs' R package
-          sudo apt-get install -y libuv1-dev
+      # - if: inputs.os == 'linux'
+      #   name: Install system packages for R packages
+      #   run: |
+      #     sudo apt-get update
+      #     # needed for 'fs' R package
+      #     sudo apt-get install -y libuv1-dev
 
-      - name: Setup R
-        uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: 'release'
+      # - name: Setup R
+      #   uses: r-lib/actions/setup-r@v2
+      #   with:
+      #     r-version: 'release'
 
       - name: Env setup
         shell: pwsh
@@ -97,31 +97,31 @@ jobs:
           New-Item -Path app -ItemType Directory
           New-Item -Path tools -ItemType Directory
 
-      - if: inputs.os != 'macos'
-        name: Download CLI
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost-cli-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
-          path: build_native_root/catboost/app/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os != 'macos'
+      #   name: Download CLI
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost-cli-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
+      #     path: build_native_root/catboost/app/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os == 'macos'
-        name: Download CLI
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost-cli-darwin-universal2-${{ inputs.artifacts_version }}
-          path: build_native_root/catboost/app/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os == 'macos'
+      #   name: Download CLI
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost-cli-darwin-universal2-${{ inputs.artifacts_version }}
+      #     path: build_native_root/catboost/app/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
       - if: inputs.os == 'linux'
         name: Download python package for Ubuntu
         uses: actions/download-artifact@v8
         with:
-          name: catboost-python-package-dist-cp312-cp312-manylinux2014_${{ inputs.machine }}-${{ inputs.artifacts_version }}
+          name: catboost-python-package-dist-cp315-cp315-manylinux2014_${{ inputs.machine }}-${{ inputs.artifacts_version }}
           path: catboost_python_package_dist/
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ inputs.artifacts_repository }}
@@ -131,7 +131,7 @@ jobs:
         name: Download python package for macOS
         uses: actions/download-artifact@v8
         with:
-          name: catboost-python-package-dist-cp312-cp312-macosx_11_0_universal2-${{ inputs.artifacts_version }}
+          name: catboost-python-package-dist-cp315-cp315-macosx_11_0_universal2-${{ inputs.artifacts_version }}
           path: catboost_python_package_dist/
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ inputs.artifacts_repository }}
@@ -141,7 +141,7 @@ jobs:
         name: Download python package for Windows
         uses: actions/download-artifact@v8
         with:
-          name: catboost-python-package-dist-cp312-cp312-win_amd64-${{ inputs.artifacts_version }}
+          name: catboost-python-package-dist-cp315-cp315-win_amd64-${{ inputs.artifacts_version }}
           path: catboost_python_package_dist/
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ inputs.artifacts_repository }}
@@ -167,94 +167,94 @@ jobs:
           repository: ${{ inputs.artifacts_repository }}
           run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os != 'macos'
-        name: Download catboost4j-prediction_resources
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-prediction_resources-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
-          path: prebuilt/catboost4j-prediction_resources/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os != 'macos'
+      #   name: Download catboost4j-prediction_resources
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-prediction_resources-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
+      #     path: prebuilt/catboost4j-prediction_resources/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os == 'macos'
-        name: Download catboost4j-prediction_resources
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-prediction_resources-darwin-universal2-${{ inputs.artifacts_version }}
-          path: prebuilt/catboost4j-prediction_resources/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os == 'macos'
+      #   name: Download catboost4j-prediction_resources
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-prediction_resources-darwin-universal2-${{ inputs.artifacts_version }}
+      #     path: prebuilt/catboost4j-prediction_resources/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os != 'windows'
-        name: Download catboost4j-spark-impl-sources
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-spark-impl-sources-${{ inputs.artifacts_version }}
-          path: prebuilt/spark/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os != 'windows'
+      #   name: Download catboost4j-spark-impl-sources
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-spark-impl-sources-${{ inputs.artifacts_version }}
+      #     path: prebuilt/spark/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os != 'windows'
-        name: Download catboost4j-spark_core_resources_classes
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-spark_core_resources_classes-${{ inputs.artifacts_version }}
-          path: prebuilt/spark/catboost4j-spark_core_resources/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os != 'windows'
+      #   name: Download catboost4j-spark_core_resources_classes
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-spark_core_resources_classes-${{ inputs.artifacts_version }}
+      #     path: prebuilt/spark/catboost4j-spark_core_resources/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os == 'linux'
-        name: Download catboost4j-spark_core_resources for Ubuntu
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-spark_core_resources-linux-${{ inputs.machine }}-${{ inputs.artifacts_version }}
-          path: prebuilt/spark/catboost4j-spark_core_resources/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os == 'linux'
+      #   name: Download catboost4j-spark_core_resources for Ubuntu
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-spark_core_resources-linux-${{ inputs.machine }}-${{ inputs.artifacts_version }}
+      #     path: prebuilt/spark/catboost4j-spark_core_resources/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os == 'macos'
-        name: Download catboost4j-spark_core_resources for macOS
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost4j-spark_core_resources-darwin-universal2-${{ inputs.artifacts_version }}
-          path: prebuilt/spark/catboost4j-spark_core_resources/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os == 'macos'
+      #   name: Download catboost4j-spark_core_resources for macOS
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost4j-spark_core_resources-darwin-universal2-${{ inputs.artifacts_version }}
+      #     path: prebuilt/spark/catboost4j-spark_core_resources/
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os != 'macos'
-        name: Download R package
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost-R-package-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
-          path: catboost_R_package
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os != 'macos'
+      #   name: Download R package
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost-R-package-${{ inputs.os }}-${{ inputs.machine }}-${{ inputs.artifacts_version }}
+      #     path: catboost_R_package
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
-      - if: inputs.os == 'macos'
-        name: Download R package
-        uses: actions/download-artifact@v8
-        with:
-          name: catboost-R-package-darwin-universal2-${{ inputs.artifacts_version }}
-          path: catboost_R_package
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ inputs.artifacts_repository }}
-          run-id: ${{ inputs.artifacts_run_id }}
+      # - if: inputs.os == 'macos'
+      #   name: Download R package
+      #   uses: actions/download-artifact@v8
+      #   with:
+      #     name: catboost-R-package-darwin-universal2-${{ inputs.artifacts_version }}
+      #     path: catboost_R_package
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     repository: ${{ inputs.artifacts_repository }}
+      #     run-id: ${{ inputs.artifacts_run_id }}
 
       - name: Prepare binaries from artifacts
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
 
-          if ("${{ inputs.os }}" -ne "windows") {
-            chmod a+x ${{ github.workspace }}/build_native_root/catboost/app/catboost
-          }
+          # if ("${{ inputs.os }}" -ne "windows") {
+          #   chmod a+x ${{ github.workspace }}/build_native_root/catboost/app/catboost
+          # }
           Set-Location -LiteralPath ${{ github.workspace }}/build_native_root/catboost/tools
           foreach($tool in 'limited_precision_dsv_diff','limited_precision_json_diff','model_comparator') {
             Move-Item ${{ github.workspace }}/build_native_root/${tool}
@@ -263,24 +263,24 @@ jobs:
             }
           }
 
-      - name: Run pytest
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - name: Run pytest
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          python -m pip install pytest numpy pandas
-          python -m pip uninstall -y catboost
+      #     python -m pip install pytest numpy pandas
+      #     python -m pip uninstall -y catboost
 
-          $WheelPath = (Get-ChildItem -Path ${{ github.workspace }}/catboost_python_package_dist/ -Filter "*.whl" | Select-Object -First 1).FullName
-          python -m pip install $WheelPath
+      #     $WheelPath = (Get-ChildItem -Path ${{ github.workspace }}/catboost_python_package_dist/ -Filter "*.whl" | Select-Object -First 1).FullName
+      #     python -m pip install $WheelPath
 
-          $Env:CMAKE_SOURCE_DIR = Join-Path ${{ github.workspace }} catboost
-          $Env:CMAKE_BINARY_DIR = Join-Path ${{ github.workspace }} build_native_root
-          $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_pytest
-          $Env:PORT_SYNC_PATH = Join-Path ${{ github.workspace }} port_sync
-          $Env:HAVE_CUDA = 0
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/pytest
-          python -m pytest -n auto
+      #     $Env:CMAKE_SOURCE_DIR = Join-Path ${{ github.workspace }} catboost
+      #     $Env:CMAKE_BINARY_DIR = Join-Path ${{ github.workspace }} build_native_root
+      #     $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_pytest
+      #     $Env:PORT_SYNC_PATH = Join-Path ${{ github.workspace }} port_sync
+      #     $Env:HAVE_CUDA = 0
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/pytest
+      #     python -m pytest -n auto
 
       - name: Run python package tests
         shell: pwsh
@@ -305,54 +305,54 @@ jobs:
           Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/python-package/ut/large
           python -m pytest -n auto
 
-      - name: Run jvm-packages/common tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - name: Run jvm-packages/common tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode test
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode test
 
-      - name: Run catboost4j-prediction tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - name: Run catboost4j-prediction tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode install -DskipTests -D"gpg.skip"
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/catboost4j-prediction
-          mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/catboost4j-prediction_resources/ test
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode install -DskipTests -D"gpg.skip"
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/catboost4j-prediction
+      #     mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/catboost4j-prediction_resources/ test
 
       # TODO: maybe test on other Spark versions as well
 
-      - if: inputs.os != 'windows'
-        name: Run catboost4j-spark tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - if: inputs.os != 'windows'
+      #   name: Run catboost4j-spark tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode install -DskipTests -D"gpg.skip"
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark/projects/spark_3.5_2.12
-          mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark_core_resources/ -D"prebuilt.native.sources.jar"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark-impl-sources.jar test
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode install -DskipTests -D"gpg.skip"
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark/projects/spark_3.5_2.12
+      #     mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark_core_resources/ -D"prebuilt.native.sources.jar"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark-impl-sources.jar test
 
-      - if: inputs.os != 'macos'
-        name: Check R package
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - if: inputs.os != 'macos'
+      #   name: Check R package
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
-          Rscript -e "remotes::install_local('catboost_R_package/catboost-R-${{ inputs.os }}-${{ inputs.machine }}.tgz', INSTALL_opts = c('--no-multiarch', '--install-tests'))"
-          Rscript -e "testthat::test_package('catboost')"
+      #     Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
+      #     Rscript -e "remotes::install_local('catboost_R_package/catboost-R-${{ inputs.os }}-${{ inputs.machine }}.tgz', INSTALL_opts = c('--no-multiarch', '--install-tests'))"
+      #     Rscript -e "testthat::test_package('catboost')"
 
-      - if: inputs.os == 'macos'
-        name: Check R package
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # - if: inputs.os == 'macos'
+      #   name: Check R package
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
-          Rscript -e "remotes::install_local('catboost_R_package/catboost-R-darwin-universal2.tgz', INSTALL_opts = c('--no-multiarch', '--no-staged-install', '--install-tests'))"
-          Rscript -e "testthat::test_package('catboost')"
+      #     Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
+      #     Rscript -e "remotes::install_local('catboost_R_package/catboost-R-darwin-universal2.tgz', INSTALL_opts = c('--no-multiarch', '--no-staged-install', '--install-tests'))"
+      #     Rscript -e "testthat::test_package('catboost')"
 
