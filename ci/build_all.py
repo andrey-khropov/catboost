@@ -712,7 +712,6 @@ def build_all_for_one_platform(
     all_catboost_targets_except_python_and_spark=[
         # target for target in build_native.Targets.catboost.keys()
         # if target not in ['_hnsw', '_catboost', 'catboost4j-spark-impl', 'catboost4j-spark-impl-cpp']
-        '_hnsw', '_catboost'
     ]
 
     build_with_cuda_for_main_targets = need_to_build_with_cuda_for_main_targets(platform_name)
