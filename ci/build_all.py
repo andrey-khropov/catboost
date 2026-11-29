@@ -785,11 +785,11 @@ def build_all_for_one_platform(
 
 
     # build all non python-version specific variants for targets that could use CUDA
-    build_native_wrapper.run(
-        targets=all_catboost_targets_except_python_and_spark,
-        have_cuda=build_with_cuda_for_main_targets,
-        native_built_tools_root_dir=native_built_tools_root_dir
-    )
+    # build_native_wrapper.run(
+    #     targets=all_catboost_targets_except_python_and_spark,
+    #     have_cuda=build_with_cuda_for_main_targets,
+    #     native_built_tools_root_dir=native_built_tools_root_dir
+    # )
 
 
     targets_wo_cuda = [] #'catboost4j-spark-impl-cpp']
