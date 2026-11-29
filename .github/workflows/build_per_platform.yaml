@@ -89,14 +89,14 @@ jobs:
           fetch-depth: 0
 
       # Python 3.9 and 3.10 are not included in 'macos-15' and 'windows-2022' images.
-      - if: inputs.os != 'linux'
-        name: Install python 3.9 and 3.10
-        uses: actions/setup-python@v6
-        with:
-          python-version: |
-            3.9
-            3.10
-          update-environment: false
+      # - if: inputs.os != 'linux'
+      #   name: Install python 3.9 and 3.10
+      #   uses: actions/setup-python@v6
+      #   with:
+      #     python-version: |
+      #       3.9
+      #       3.10
+      #     update-environment: false
 
       - if: inputs.os == 'macos'
         name: Get python_versions_macos_x86_64 from cache
