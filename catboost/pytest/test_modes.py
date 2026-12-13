@@ -166,5 +166,5 @@ class TestModeNormalizeModel(object):
         scale, bias = '0.1234566', '0.6654322'
         text_model = self.set_scale_bias(model, scale, bias, format)
         shutil.copy2(text_model, os.path.join(os.environ['TEST_OUTPUT_DIR'], 'model.' + format.lower()))
-        assert scale in open(text_model).read(), 'Missing scale in {}'.format(text_model)
-        assert bias in open(text_model).read(), 'Missing bias in {}'.format(text_model)
+        assert scale in open(text_model, encoding='utf-8').read(), 'Missing scale in {}'.format(text_model)
+        assert bias in open(text_model, encoding='utf-8').read(), 'Missing bias in {}'.format(text_model)
