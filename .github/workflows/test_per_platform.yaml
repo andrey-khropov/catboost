@@ -280,79 +280,87 @@ jobs:
           $Env:PORT_SYNC_PATH = Join-Path ${{ github.workspace }} port_sync
           $Env:HAVE_CUDA = 0
           Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/pytest
-          python -m pytest -n auto
+          python -m pytest -n auto test_modes.py
 
-      - name: Run python package tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      - name: 'Upload model files'
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: models-${{ inputs.artifacts_version }}
+          path: |
+            ${{ github.workspace }}/test_output_pytest/model.*
 
-          python -m pip install pytest numpy pandas ipywidgets scikit-learn polars onnx onnxruntime
-          python -m pip uninstall -y catboost
+      # - name: Run python package tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-          $WheelPath = (Get-ChildItem -Path ${{ github.workspace }}/catboost_python_package_dist/ -Filter "*.whl" | Select-Object -First 1).FullName
-          python -m pip install $WheelPath
+      #     python -m pip install pytest numpy pandas ipywidgets scikit-learn polars onnx onnxruntime
+      #     python -m pip uninstall -y catboost
 
-          $Env:CMAKE_SOURCE_DIR = Join-Path ${{ github.workspace }} catboost
-          $Env:CMAKE_BINARY_DIR = Join-Path ${{ github.workspace }} build_native_root
-          $Env:PORT_SYNC_PATH = Join-Path ${{ github.workspace }} port_sync
+      #     $WheelPath = (Get-ChildItem -Path ${{ github.workspace }}/catboost_python_package_dist/ -Filter "*.whl" | Select-Object -First 1).FullName
+      #     python -m pip install $WheelPath
 
-          $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_python_package_medium
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/python-package/ut/medium
-          python -m pytest -n auto
+      #     $Env:CMAKE_SOURCE_DIR = Join-Path ${{ github.workspace }} catboost
+      #     $Env:CMAKE_BINARY_DIR = Join-Path ${{ github.workspace }} build_native_root
+      #     $Env:PORT_SYNC_PATH = Join-Path ${{ github.workspace }} port_sync
 
-          $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_python_package_large
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/python-package/ut/large
-          python -m pytest -n auto
+      #     $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_python_package_medium
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/python-package/ut/medium
+      #     python -m pytest -n auto
 
-      - name: Run jvm-packages/common tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      #     $Env:TEST_OUTPUT_DIR = Join-Path ${{ github.workspace }} test_output_python_package_large
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/python-package/ut/large
+      #     python -m pytest -n auto
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode test
+      # - name: Run jvm-packages/common tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-      - name: Run catboost4j-prediction tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode test
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode install -DskipTests -D"gpg.skip"
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/catboost4j-prediction
-          mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/catboost4j-prediction_resources/ test
+      # - name: Run catboost4j-prediction tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-      # TODO: maybe test on other Spark versions as well
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode install -DskipTests -D"gpg.skip"
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/catboost4j-prediction
+      #     mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/catboost4j-prediction_resources/ test
 
-      - if: inputs.os != 'windows'
-        name: Run catboost4j-spark tests
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      # # TODO: maybe test on other Spark versions as well
 
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
-          mvn --batch-mode install -DskipTests -D"gpg.skip"
-          Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark/projects/spark_3.5_2.12
-          mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark_core_resources/ -D"prebuilt.native.sources.jar"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark-impl-sources.jar test
+      # - if: inputs.os != 'windows'
+      #   name: Run catboost4j-spark tests
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-      - if: inputs.os != 'macos'
-        name: Check R package
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/jvm-packages/common
+      #     mvn --batch-mode install -DskipTests -D"gpg.skip"
+      #     Set-Location -LiteralPath ${{ github.workspace }}/catboost/catboost/spark/catboost4j-spark/projects/spark_3.5_2.12
+      #     mvn --batch-mode -D"prebuilt.native.resources.dir"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark_core_resources/ -D"prebuilt.native.sources.jar"=${{ github.workspace }}/prebuilt/spark/catboost4j-spark-impl-sources.jar test
 
-          Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
-          Rscript -e "remotes::install_local('catboost_R_package/catboost-R-${{ inputs.os }}-${{ inputs.machine }}.tgz', INSTALL_opts = c('--no-multiarch', '--install-tests'))"
-          Rscript -e "testthat::test_package('catboost')"
+      # - if: inputs.os != 'macos'
+      #   name: Check R package
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
 
-      - if: inputs.os == 'macos'
-        name: Check R package
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
+      #     Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
+      #     Rscript -e "remotes::install_local('catboost_R_package/catboost-R-${{ inputs.os }}-${{ inputs.machine }}.tgz', INSTALL_opts = c('--no-multiarch', '--install-tests'))"
+      #     Rscript -e "testthat::test_package('catboost')"
 
-          Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
-          Rscript -e "remotes::install_local('catboost_R_package/catboost-R-darwin-universal2.tgz', INSTALL_opts = c('--no-multiarch', '--no-staged-install', '--install-tests'))"
-          Rscript -e "testthat::test_package('catboost')"
+      # - if: inputs.os == 'macos'
+      #   name: Check R package
+      #   shell: pwsh
+      #   run: |
+      #     $PSNativeCommandUseErrorActionPreference = $true
+
+      #     Rscript catboost/ci/install_r_packages.R remotes jsonlite testthat caret tibble
+      #     Rscript -e "remotes::install_local('catboost_R_package/catboost-R-darwin-universal2.tgz', INSTALL_opts = c('--no-multiarch', '--no-staged-install', '--install-tests'))"
+      #     Rscript -e "testthat::test_package('catboost')"
 

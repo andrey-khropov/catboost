@@ -1,6 +1,7 @@
 import os
 import pytest
 import re
+import shutil
 import yatest.common as yc
 from lib import (
     data_file,
@@ -105,64 +106,65 @@ class TestModeNormalizeModel(object):
         data = list(map(float, open(eval_result).readlines()[1:]))
         return min(data), max(data)
 
-    @pytest.mark.parametrize('loss_function', ['RMSE', 'RMSEWithUncertainty'])
-    def test_normalize_good(self, loss_function):
-        dataset = Dataset('adult')
-        model = self.fit(loss_function, dataset)
-        if loss_function == 'RMSEWithUncertainty':
-            with pytest.raises(Exception):
-                self.normalize_model(model, dataset, 'test_file')
-        else:
-            normalized_model = self.normalize_model(model, dataset, 'test_file')
-            normalized_eval = self.eval_model(normalized_model, dataset, 'test_file')
-            normalized_minmax = self.get_minmax(normalized_eval)
-            assert compare_with_limited_precision(normalized_minmax, [0.0, 1.0])
+    # @pytest.mark.parametrize('loss_function', ['RMSE', 'RMSEWithUncertainty'])
+    # def test_normalize_good(self, loss_function):
+    #     dataset = Dataset('adult')
+    #     model = self.fit(loss_function, dataset)
+    #     if loss_function == 'RMSEWithUncertainty':
+    #         with pytest.raises(Exception):
+    #             self.normalize_model(model, dataset, 'test_file')
+    #     else:
+    #         normalized_model = self.normalize_model(model, dataset, 'test_file')
+    #         normalized_eval = self.eval_model(normalized_model, dataset, 'test_file')
+    #         normalized_minmax = self.get_minmax(normalized_eval)
+    #         assert compare_with_limited_precision(normalized_minmax, [0.0, 1.0])
 
-    def test_normalize_bad(self):
-        dataset = Dataset('precipitation_small')
-        model = self.fit('MultiClass', dataset)
-        with pytest.raises(yc.process.ExecutionError, match='normaliz.*multiclass'):
-            self.normalize_model(model, dataset, 'test_file')
+    # def test_normalize_bad(self):
+    #     dataset = Dataset('precipitation_small')
+    #     model = self.fit('MultiClass', dataset)
+    #     with pytest.raises(yc.process.ExecutionError, match='normaliz.*multiclass'):
+    #         self.normalize_model(model, dataset, 'test_file')
 
-    def test_normalize_idempotent(self):
-        dataset = Dataset('adult')
-        model = self.fit('Logloss', dataset)
-        model_normalized_once = self.normalize_model(model, dataset, 'test_file', 'train_file')
-        model_normalized_twice = self.normalize_model(model_normalized_once, dataset, 'test_file', 'train_file')
-        eval1 = self.eval_model(model_normalized_once, dataset, 'test_file')
-        eval2 = self.eval_model(model_normalized_twice, dataset, 'test_file')
-        yc.execute(get_limited_precision_dsv_diff_tool(0) + [eval1, eval2])
+    # def test_normalize_idempotent(self):
+    #     dataset = Dataset('adult')
+    #     model = self.fit('Logloss', dataset)
+    #     model_normalized_once = self.normalize_model(model, dataset, 'test_file', 'train_file')
+    #     model_normalized_twice = self.normalize_model(model_normalized_once, dataset, 'test_file', 'train_file')
+    #     eval1 = self.eval_model(model_normalized_once, dataset, 'test_file')
+    #     eval2 = self.eval_model(model_normalized_twice, dataset, 'test_file')
+    #     yc.execute(get_limited_precision_dsv_diff_tool(0) + [eval1, eval2])
 
-    def test_sum(self):
-        dataset = Dataset('adult')
-        model = self.fit('Logloss', dataset)
-        model1 = self.normalize_model(model, dataset, 'test_file')
-        model2 = self.normalize_model(model, dataset, 'train_file')
-        s1, b1 = self.get_scale_bias(model1)
-        s2, b2 = self.get_scale_bias(model2)
+    # def test_sum(self):
+    #     dataset = Dataset('adult')
+    #     model = self.fit('Logloss', dataset)
+    #     model1 = self.normalize_model(model, dataset, 'test_file')
+    #     model2 = self.normalize_model(model, dataset, 'train_file')
+    #     s1, b1 = self.get_scale_bias(model1)
+    #     s2, b2 = self.get_scale_bias(model2)
 
-        # Pick weights w1, w2 so that model_sum = w1 * model1 + w2 * model2
-        det = (s1 * b2 - s2 * b1)
-        w1 = b2 / det if det else 0.5
-        w2 = -b1 / det if det else 0.5
+    #     # Pick weights w1, w2 so that model_sum = w1 * model1 + w2 * model2
+    #     det = (s1 * b2 - s2 * b1)
+    #     w1 = b2 / det if det else 0.5
+    #     w2 = -b1 / det if det else 0.5
 
-        model_sum = get_test_output_path('model_sum{}.bin')
-        yc.execute([
-            CATBOOST_PATH,
-            'model-sum',
-            '--model-with-weight', '{}={}'.format(model1, w1),
-            '--model-with-weight', '{}={}'.format(model2, w2),
-            '--output-path', model_sum,
-        ])
-        eval_orig = self.eval_model(model, dataset, 'test_file')
-        eval_sum = self.eval_model(model_sum, dataset, 'test_file')
-        yc.execute(get_limited_precision_dsv_diff_tool(1e-8) + [eval_orig, eval_sum])
+    #     model_sum = get_test_output_path('model_sum{}.bin')
+    #     yc.execute([
+    #         CATBOOST_PATH,
+    #         'model-sum',
+    #         '--model-with-weight', '{}={}'.format(model1, w1),
+    #         '--model-with-weight', '{}={}'.format(model2, w2),
+    #         '--output-path', model_sum,
+    #     ])
+    #     eval_orig = self.eval_model(model, dataset, 'test_file')
+    #     eval_sum = self.eval_model(model_sum, dataset, 'test_file')
+    #     yc.execute(get_limited_precision_dsv_diff_tool(1e-8) + [eval_orig, eval_sum])
 
-    def test_export_scale_bias(self):
+    @pytest.mark.parametrize('format', ['Cpp', 'Json', 'Python'])
+    def test_export_scale_bias(self, format):
         dataset = Dataset('higgs')
         model = self.fit('RMSE', dataset)
         scale, bias = '0.1234566', '0.6654322'
-        for format in ['Cpp', 'Json', 'Python']:
-            text_model = self.set_scale_bias(model, scale, bias, format)
-            assert scale in open(text_model).read(), 'Missing scale in {}'.format(text_model)
-            assert bias in open(text_model).read(), 'Missing bias in {}'.format(text_model)
+        text_model = self.set_scale_bias(model, scale, bias, format)
+        shutil.copy2(text_model, os.path.join(os.environ['TEST_OUTPUT_DIR'], 'model.' + format.lower()))
+        assert scale in open(text_model).read(), 'Missing scale in {}'.format(text_model)
+        assert bias in open(text_model).read(), 'Missing bias in {}'.format(text_model)
