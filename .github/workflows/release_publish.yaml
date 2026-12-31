@@ -297,7 +297,7 @@ jobs:
       - name: Download catboost4j-spark-impl-sources
         uses: actions/download-artifact@v8
         with:
-          name: catboost4j-spark-impl-sources-v${{ inputs.version }}
+          name: catboost4j-spark-impl-sources-${{ inputs.version }}
           path: prebuilt/spark/
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ inputs.artifacts_repository }}
