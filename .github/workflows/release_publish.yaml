@@ -260,7 +260,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           path: catboost
-          ref: v${{ inputs.version }}
           sparse-checkout: |
             .github/actions
             catboost/jvm-packages/tools
