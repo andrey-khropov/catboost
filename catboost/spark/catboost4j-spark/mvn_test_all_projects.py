@@ -17,7 +17,7 @@ commands = [
     'cd ' + current_dir + ' && ./generate_projects/generate.py'
 ]
 commands += [
-    'cd ' + os.path.join(projects_dir, mvn_project_subdir) + f' && export JAVA_HOME=$JAVA_HOME_{java_version}_X64 && mvn --version test ' + mvn_deploy_args
+    'cd ' + os.path.join(projects_dir, mvn_project_subdir) + f' && export JAVA_HOME=$JAVA_HOME_{java_version}_X64 && mvn test ' + mvn_deploy_args
     for java_version, mvn_project_subdir in [
         (8, 'spark_3.5_2.12'),
         (8, 'spark_3.5_2.13'),
